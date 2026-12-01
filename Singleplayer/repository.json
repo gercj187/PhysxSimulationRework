@@ -1,9 +1,0 @@
-{
-	"Releases": [
-		{
-			"Id": "PhysxSimulationRework",
-			"Version": "1.04.1",
-			"DownloadUrl": "https://github.com/gercj187/PhysxSimulationRework/releases/download/PhysxSimulationRework/PhysxSimulationRework_v1.04.1.zip"
-		}
-	]
-}
