@@ -1,0 +1,13 @@
+{
+    "Id": "PhysxSimulationRework",
+    "Version": "1.05.00",
+    "DisplayName": "PhysX SimulationRework",
+    "Author": "CJ187",
+    "Credits": "learned from Specter's RealBrake mod how to fix my brake simulation problem!",
+    "EntryMethod": "PhysxSimulationRework.Main.Load",
+    "ManagerVersion": "0.27.2",
+    "LoadAfter": ["Multiplayer"],
+    "HomePage": "https://www.nexusmods.com/derailvalley/mods/1419",
+    "Repository": "https://raw.githubusercontent.com/gercj187/PhysxSimulationRework/refs/heads/main/repository.json",
+    "MultiplayerCompatibility": "All"
+}

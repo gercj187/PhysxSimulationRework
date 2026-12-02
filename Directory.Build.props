@@ -1,0 +1,12 @@
+<Project>
+	<!--
+		Zentrale Pfade für beide Projekte.
+		Bei einem anderen Installationsort einfach hier anpassen oder beim Bauen überschreiben:
+		dotnet build -p:DvInstallDir="C:\GAMES\Steam\steamapps\common\Derail Valley"
+	-->
+	<PropertyGroup>
+		<DvInstallDir Condition="'$(DvInstallDir)' == ''">S:\SteamLibrary\steamapps\common\Derail Valley</DvInstallDir>
+		<DvManaged>$(DvInstallDir)\DerailValley_Data\Managed</DvManaged>
+		<MultiplayerDir Condition="'$(MultiplayerDir)' == ''">$(DvInstallDir)\Mods\Multiplayer</MultiplayerDir>
+	</PropertyGroup>
+</Project>

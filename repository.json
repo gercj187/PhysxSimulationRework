@@ -1,0 +1,15 @@
+{
+	"Releases": [
+		{
+			"Id": "PhysxSimulationRework",
+			"Version": "1.05.00",
+			"DownloadUrl": "https://github.com/gercj187/PhysxSimulationRework/releases/download/PhysxSimulationRework/PhysxSimulationRework_v1.05.00.zip",
+			"changelog": "Complete rework, multiplayer integration, translations for all 26 game languages, visual coupler break, couplebrake bugfixes, buffer springs, removed the couplerchain-screw blocker, damaged cars wobble, realistic indirect UIC-air brake simulation (learnd from specter's RealBrake mod), brake malfunctions, pressure leaking by car damage, Traction cut for all non steam locomotives, second brake release handle, turntable warning light, tearing apart bogeys and buffers"
+		},
+		{
+			"Id": "PhysxSimulationRework",
+			"Version": "1.04.1",
+			"DownloadUrl": "https://github.com/gercj187/PhysxSimulationRework/releases/download/PhysxSimulationRework/PhysxSimulationRework_v1.04.1.zip"
+		}
+	]
+}
