@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<AssemblyName>PhysxSimulationRework.Multiplayer</AssemblyName>
+		<RootNamespace>PhysxSimulationRework.Multiplayer</RootNamespace>
+		<TargetFramework>net48</TargetFramework>
+		<LangVersion>latest</LangVersion>
+		<Nullable>enable</Nullable>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<!-- Haupt-DLL: nur zum Kompilieren, wird nicht in den Ausgabeordner kopiert -->
+		<ProjectReference Include="..\PhysxSimulationRework\PhysxSimulationRework.csproj">
+			<Private>false</Private>
+		</ProjectReference>
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- Multiplayer-API: nur zum Kompilieren, zur Laufzeit optional -->
+		<Reference Include="MultiplayerAPI"><HintPath>$(MultiplayerDir)\MultiplayerAPI.dll</HintPath><Private>false</Private></Reference>
+		<!-- IPlayer/IServer verwenden TrainCar, GameObject, Vector3 -->
+		<Reference Include="Assembly-CSharp"><HintPath>$(DvManaged)\Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
+		<Reference Include="UnityEngine.CoreModule"><HintPath>$(DvManaged)\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="UnityModManager" Version="0.27.2" />
+		<PackageReference Include="Nullable" Version="1.3.1" PrivateAssets="all" />
+	</ItemGroup>
+
+	<Target Name="PostBuild" AfterTargets="PostBuildEvent">
+		<Copy SourceFiles="$(TargetPath)" DestinationFolder="../build/" />
+
+		<!-- Interner Build nach Release-Build (beide DLLs liegen jetzt in ../build/).
+		     Öffentliches Update: update.ps1 von Hand starten. -->
+		<Exec Condition="'$(ConfigurationName)' == 'Release' And '$(OS)' == 'Windows_NT'" Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\..\build.ps1&quot;" />
+		<Exec Condition="'$(ConfigurationName)' == 'Release' And '$(OS)' != 'Windows_NT'" Command="pwsh -NoProfile -File &quot;$(MSBuildProjectDirectory)/../build.ps1&quot;" />
+	</Target>
+</Project>
