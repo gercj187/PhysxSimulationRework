@@ -339,6 +339,7 @@ namespace PhysxSimulationRework.BrakeModel.Sim
                 foreach (var air in airs)
                 {
                     air.Rest();
+                    air.VanillaEngineCylinder(dt);
                     air.Handled = true;
                 }
                 TractionCuts.Update(airs);
@@ -348,6 +349,7 @@ namespace PhysxSimulationRework.BrakeModel.Sim
             foreach (var air in airs)
             {
                 air.AfterStep();
+                air.VanillaEngineCylinder(dt);
                 air.Handled = true;
             }
             set.pipePressure = SetPressure(set, line);

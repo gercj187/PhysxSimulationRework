@@ -48,6 +48,8 @@ namespace PhysxSimulationRework.BrakeModel.Sim
                 if (engine != null || !(Brake.Valve is UicDistributor released) || released.Applied)
                     Brake.Valve?.PullRelease();
                 engine?.PullRelease();
+                if (engine != null)
+                    psrLocoControl = 1f;   // PSR: Lokbremse wie im Spiel – Lösezug entlüftet den Steuerbehälter
                 bs.controlReservoirPressureReleased = false;
                 changed = true;
 
@@ -319,6 +321,62 @@ namespace PhysxSimulationRework.BrakeModel.Sim
             exhaust += Brake.CabooseValveFlow;
             PipeFlow = (float)pipeIn * StockFlowPerKgPerSecond;
             ExhaustFlow = (float)exhaust * StockFlowPerKgPerSecond;
+        }
+
+        // -------------------------------------------------
+        // PSR: Lokbremse wie im Spiel (direkt und indirekt)
+        // Der Bremszylinder der Lok folgt der Logik des Spiels (BrakeSystem.SimulateLocoControlValve):
+        // Ziel = 1,5 … 4,5 bar abs. bei 0,3 … 1,5 bar Absenkung der Hauptluftleitung gegenüber dem
+        // Steuerbehälter, die Zusatzbremse 1 … 4,5 bar abs., das Höhere gilt. Gefüllt wird zügig aus dem
+        // Hauptluftbehälter, gelöst zügig ins Freie – ohne die träge P-Drossel des Modells.
+        // Die Hauptluftleitung, die Wagen und alles andere bleiben beim Modell.
+        // -------------------------------------------------
+        private float psrLocoControl = float.NaN;
+        private const float LocoApplyRate = 1.5f;     // 1/s – nach ~2 s fast am Ziel
+        private const float LocoReleaseRate = 1.0f;   // 1/s
+
+        /// <summary>Jeden Tick (auch wenn die Leitung ruht): Lok-Bremszylinder wie im Spiel.</summary>
+        public void VanillaEngineCylinder(float dt)
+        {
+            var engine = Brake.Locomotive;
+            if (engine == null || Brake.VacuumEngine != null || dt <= 0f)
+                return;
+
+            var bs = System;
+            float pipe = PipeBar;
+            if (float.IsNaN(psrLocoControl) || psrLocoControl < pipe)
+                psrLocoControl = pipe;
+            bs.controlReservoirPressure = psrLocoControl;
+
+            float drop = psrLocoControl - pipe;
+            float target = drop < 0.3f ? 1f : Mathf.Lerp(1.5f, 4.5f, Mathf.InverseLerp(0.3f, 1.5f, drop));
+            if (bs.hasIndependentBrake)
+            {
+                float pos = bs.indBrakeCurve == null ? bs.independentBrakePosition : bs.indBrakeCurve.Evaluate(bs.independentBrakePosition);
+                target = Mathf.Max(target, Mathf.Lerp(1f, 4.5f, Mathf.Clamp01(pos)));
+            }
+
+            float mr = Bar(engine.MainReservoir.Pressure);
+            float cyl = bs.brakeCylinderPressureUnsmoothed;
+            if (float.IsNaN(cyl) || cyl < 1f)
+                cyl = 1f;
+
+            float next;
+            if (target > cyl)
+            {
+                float limit = Mathf.Min(target, Mathf.Max(cyl, mr));   // nie über den Hauptluftbehälter
+                next = cyl + (limit - cyl) * Mathf.Clamp01(LocoApplyRate * dt * 2f);
+                // Luft aus dem Hauptluftbehälter
+                double used = (next - cyl) * Air.Bar * engine.Cylinder.Volume / Math.Max(1e-6, engine.MainReservoir.Volume);
+                engine.MainReservoir.Pressure = Math.Max(Air.Atmosphere, engine.MainReservoir.Pressure - used);
+            }
+            else
+            {
+                next = cyl + (target - cyl) * Mathf.Clamp01(LocoReleaseRate * dt * 2f);
+            }
+
+            bs.brakeCylinderPressureUnsmoothed = next;
+            engine.Cylinder.Pressure = Pa(next);
         }
 
         /// <summary>Writes the model's main reservoir to the stock field, telling its readers when it moved; returns it, bar absolute.</summary>
