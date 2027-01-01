@@ -23,7 +23,7 @@ namespace PhysxSimulationRework
 		private static Harmony? harmony;
 
 		/// <summary>Stand des Quellcodes – steht beim Laden in der Player.log (prüfen, ob die neue DLL läuft).</summary>
-		internal const string BUILD = "2026-12-02 16:05";
+		internal const string BUILD = "2026-12-12 18:10";
 
 		public static bool Load(UnityModManager.ModEntry modEntry)
 		{
